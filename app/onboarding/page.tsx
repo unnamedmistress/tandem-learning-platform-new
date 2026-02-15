@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { GoalSetter } from '../components/GoalSetter';
 import { Trophy, Sparkles, Target, ArrowRight, Flame, Zap, Check } from 'lucide-react';
+import { useCompactMode } from '../lib/hooks/useCompactMode';
 
 type OnboardingStep = 'welcome' | 'goals' | 'ready';
 
@@ -20,6 +21,7 @@ const defaultPersonality = {
 export default function OnboardingPage() {
   const [step, setStep] = useState<OnboardingStep>('welcome');
   const [userGoals, setUserGoals] = useState<string[]>([]);
+  const { isCompact } = useCompactMode();
   
   const steps: OnboardingStep[] = ['welcome', 'goals', 'ready'];
   const currentStepIndex = steps.indexOf(step);
@@ -29,10 +31,23 @@ export default function OnboardingPage() {
     setStep('ready');
   };
   
+  // Spacing classes based on compact mode
+  const spacing = {
+    section: isCompact ? 'py-8' : 'py-12',
+    header: isCompact ? 'pt-16 pb-6' : 'pt-20 pb-8',
+    card: isCompact ? 'p-4' : 'p-6',
+    button: isCompact ? 'px-8 py-4' : 'px-10 py-5',
+    text: {
+      hero: isCompact ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl',
+      body: isCompact ? 'text-base' : 'text-lg sm:text-xl',
+      cardTitle: isCompact ? 'text-lg' : 'text-xl',
+    }
+  };
+  
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Progress Bar */}
-      <div className="fixed top-24 left-0 right-0 h-1 bg-white/10 z-40 mx-4 max-w-7xl xl:mx-auto rounded-full overflow-hidden">
+      <div className="fixed top-20 left-0 right-0 h-1 bg-white/10 z-40 mx-4 max-w-7xl xl:mx-auto rounded-full overflow-hidden">
         <motion.div
           className="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500"
           initial={{ width: '0%' }}
@@ -42,10 +57,10 @@ export default function OnboardingPage() {
       </div>
 
       {/* Skip button */}
-      <div className="fixed top-28 right-8 z-40">
+      <div className="fixed top-24 right-8 z-40">
         <Link 
           href="/missions"
-          className="text-xs uppercase tracking-wider px-4 py-2 rounded-xl glass text-gray-400 hover:text-white hover:border-white/30 transition-all"
+          className="text-xs uppercase tracking-wider px-3 py-1.5 rounded-xl glass text-gray-400 hover:text-white hover:border-white/30 transition-all"
         >
           Skip →
         </Link>
@@ -59,21 +74,21 @@ export default function OnboardingPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="min-h-[80vh] flex flex-col items-center justify-center px-4 pt-24"
+            className={`min-h-[80vh] flex flex-col items-center justify-center px-4 ${spacing.header}`}
           >
             <div className="max-w-2xl mx-auto text-center">
               <motion.div
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                className="mb-8"
+                className="mb-6"
               >
-                <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-cyan-400 to-pink-500 flex items-center justify-center">
-                  <Flame className="w-12 h-12 text-white" />
+                <div className={`${isCompact ? 'w-16 h-16' : 'w-24 h-24'} mx-auto mb-4 rounded-3xl bg-gradient-to-br from-cyan-400 to-pink-500 flex items-center justify-center`}>
+                  <Flame className={`${isCompact ? 'w-8 h-8' : 'w-12 h-12'} text-white`} />
                 </div>
-                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black mb-4 text-gradient">
+                <h1 className={`${spacing.text.hero} font-black mb-3 text-gradient`}>
                   Welcome to TANDEM
                 </h1>
-                <p className="text-lg sm:text-xl text-gray-400">
+                <p className={`${spacing.text.body} text-gray-400`}>
                   The Collaboration Dojo where you master working with AI
                 </p>
               </motion.div>
@@ -82,19 +97,19 @@ export default function OnboardingPage() {
                 initial={{ y: 40, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-6 mb-12"
+                className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8"
               >
-                <div className="flex items-center gap-3 px-4 py-3 glass rounded-xl">
-                  <Target className="w-5 h-5 text-cyan-400" />
-                  <span className="text-gray-300">Training Missions</span>
+                <div className="flex items-center gap-2 px-3 py-2 glass rounded-xl">
+                  <Target className="w-4 h-4 text-cyan-400" />
+                  <span className="text-gray-300 text-sm">Training Missions</span>
                 </div>
-                <div className="flex items-center gap-3 px-4 py-3 glass rounded-xl">
-                  <Zap className="w-5 h-5 text-purple-400" />
-                  <span className="text-gray-300">Skill Challenges</span>
+                <div className="flex items-center gap-2 px-3 py-2 glass rounded-xl">
+                  <Zap className="w-4 h-4 text-purple-400" />
+                  <span className="text-gray-300 text-sm">Skill Challenges</span>
                 </div>
-                <div className="flex items-center gap-3 px-4 py-3 glass rounded-xl">
-                  <Sparkles className="w-5 h-5 text-pink-400" />
-                  <span className="text-gray-300">∞ Possibilities</span>
+                <div className="flex items-center gap-2 px-3 py-2 glass rounded-xl">
+                  <Sparkles className="w-4 h-4 text-pink-400" />
+                  <span className="text-gray-300 text-sm">∞ Possibilities</span>
                 </div>
               </motion.div>
 
@@ -103,7 +118,7 @@ export default function OnboardingPage() {
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.4 }}
                 onClick={() => setStep('goals')}
-                className="group inline-flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-lg bg-gradient-to-r from-cyan-400 to-pink-500 text-white hover:opacity-90 transition-all hover:scale-105"
+                className={`group inline-flex items-center gap-3 rounded-2xl font-bold ${spacing.button} bg-gradient-to-r from-cyan-400 to-pink-500 text-white hover:opacity-90 transition-all hover:scale-105`}
               >
                 Let's Go
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -119,11 +134,12 @@ export default function OnboardingPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="min-h-[80vh] flex items-center justify-center py-8 px-4 pt-24"
+            className={`min-h-[80vh] flex items-center justify-center py-8 px-4 ${spacing.header}`}
           >
             <GoalSetter 
               onComplete={handleGoalsSubmit}
               onBack={() => setStep('welcome')}
+              compact={isCompact}
             />
           </motion.div>
         )}
@@ -135,16 +151,16 @@ export default function OnboardingPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="min-h-[80vh] flex items-center justify-center px-4 pt-24"
+            className={`min-h-[80vh] flex items-center justify-center px-4 ${spacing.header}`}
           >
             <div className="text-center max-w-2xl">
               <motion.div
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ duration: 0.8, type: 'spring', bounce: 0.3 }}
-                className="mb-8"
+                className="mb-6"
               >
-                <div className="w-32 h-40 mx-auto rounded-3xl p-1 bg-gradient-to-br from-cyan-400 to-pink-500">
+                <div className={`${isCompact ? 'w-24 h-32' : 'w-32 h-40'} mx-auto rounded-3xl p-1 bg-gradient-to-br from-cyan-400 to-pink-500`}>
                   <div className="w-full h-full rounded-3xl bg-black flex flex-col items-center justify-center">
                     <motion.div
                       animate={{ 
@@ -152,14 +168,14 @@ export default function OnboardingPage() {
                         scale: [1, 1.1, 1],
                       }}
                       transition={{ duration: 3, repeat: Infinity }}
-                      className="text-6xl mb-2"
+                      className={`${isCompact ? 'text-5xl' : 'text-6xl'} mb-1`}
                     >
                       ✦
                     </motion.div>
-                    <h3 className="text-lg font-bold text-gradient">
+                    <h3 className={`${isCompact ? 'text-base' : 'text-lg'} font-bold text-gradient`}>
                       You're Ready
                     </h3>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-xs text-gray-500">
                       Your training begins now
                     </p>
                   </div>
@@ -171,17 +187,17 @@ export default function OnboardingPage() {
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="glass rounded-2xl p-6 mb-8 text-left"
+                className={`glass rounded-2xl ${spacing.card} mb-6 text-left`}
               >
-                <h3 className="text-lg font-semibold mb-4">Your Setup</h3>
+                <h3 className={`${spacing.text.cardTitle} font-semibold mb-3`}>Your Setup</h3>
                 
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {userGoals.length > 0 && (
-                    <div className="flex items-start gap-3">
-                      <Target className="w-5 h-5 text-cyan-400 mt-0.5 flex-shrink-0" />
+                    <div className="flex items-start gap-2">
+                      <Target className="w-4 h-4 text-cyan-400 mt-0.5 flex-shrink-0" />
                       <div>
-                        <span className="text-gray-400">Goals:</span>
-                        <div className="flex flex-wrap gap-2 mt-1">
+                        <span className="text-gray-400 text-sm">Goals:</span>
+                        <div className="flex flex-wrap gap-1 mt-1">
                           {userGoals.map(goal => (
                             <span key={goal} className="text-xs px-2 py-1 rounded-lg bg-cyan-400/10 text-cyan-400 border border-cyan-400/30">
                               {goal === 'write-better-prompts' && 'Write Better Prompts'}
@@ -197,11 +213,11 @@ export default function OnboardingPage() {
                     </div>
                   )}
                   
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="w-5 h-5 text-pink-400 flex-shrink-0" />
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-pink-400 flex-shrink-0" />
                     <div>
-                      <span className="text-gray-400">AI Partner: </span>
-                      <span className="text-white font-medium">{defaultPersonality.name}</span>
+                      <span className="text-gray-400 text-sm">AI Partner: </span>
+                      <span className="text-white font-medium text-sm">{defaultPersonality.name}</span>
                       <p className="text-xs text-gray-500">{defaultPersonality.tagline}</p>
                     </div>
                   </div>
@@ -215,12 +231,12 @@ export default function OnboardingPage() {
               >
                 <Link 
                   href="/missions"
-                  className="group inline-flex items-center gap-3 px-10 py-5 rounded-2xl font-bold text-lg bg-gradient-to-r from-cyan-400 to-pink-500 text-white hover:opacity-90 transition-all hover:scale-105"
+                  className={`group inline-flex items-center gap-3 rounded-2xl font-bold ${spacing.button} bg-gradient-to-r from-cyan-400 to-pink-500 text-white hover:opacity-90 transition-all hover:scale-105`}
                 >
                   Start Training
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
-                <p className="text-gray-500 text-sm mt-4">
+                <p className="text-gray-500 text-xs mt-3">
                   You can change your goals anytime in your profile
                 </p>
               </motion.div>

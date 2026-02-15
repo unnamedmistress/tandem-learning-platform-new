@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Clock, Award, Target, MessageSquare, ChevronRight, Send, CheckCircle2, Sparkles, Trophy } from 'lucide-react';
 import { getMissionById } from '../../lib/data/missions';
 import { useUser } from '../../lib/hooks/useUser';
+import { useCompactMode } from '../../lib/hooks/useCompactMode';
 
 const difficultyColors: Record<string, string> = {
   'Easy': 'bg-green-500/20 text-green-400 border-green-500/30',
@@ -32,6 +33,7 @@ export default function MissionPage() {
   const missionId = params?.id ? Number(params.id) : null;
   const mission = missionId ? getMissionById(missionId) : null;
   const { user, addSkillToken, completeLesson } = useUser();
+  const { isCompact } = useCompactMode();
   
   const [hasStarted, setHasStarted] = useState(false);
   const [currentPhase, setCurrentPhase] = useState<MissionPhase>('intro');
@@ -44,6 +46,21 @@ export default function MissionPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Spacing classes based on compact mode
+  const spacing = {
+    section: isCompact ? 'py-6' : 'py-8',
+    header: isCompact ? 'pt-16 pb-4' : 'pt-20 pb-6',
+    card: isCompact ? 'p-4' : 'p-6',
+    grid: isCompact ? 'gap-4' : 'gap-6',
+    text: {
+      hero: isCompact ? 'text-2xl' : 'text-3xl',
+      body: isCompact ? 'text-base' : 'text-lg',
+      cardTitle: isCompact ? 'text-lg' : 'text-xl',
+      cardDesc: isCompact ? 'text-sm' : 'text-base',
+      message: isCompact ? 'text-sm' : 'text-base',
+    }
+  };
 
   if (!mission) {
     return (
@@ -132,14 +149,14 @@ export default function MissionPage() {
   if (hasStarted) {
     return (
       <div className="min-h-screen bg-black text-white">
-        <section className="pt-24 pb-8 px-4">
+        <section className={`${spacing.header} px-4`}>
           <div className="max-w-4xl mx-auto">
-            <Link href="/missions" className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors">
+            <Link href="/missions" className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors text-sm">
               <ArrowLeft className="w-4 h-4" /> Back to Missions
             </Link>
 
-            <h1 className="text-3xl font-black mb-2">{mission.title}</h1>
-            <div className="flex items-center gap-3 text-sm text-gray-400">
+            <h1 className={`${spacing.text.hero} font-black mb-2`}>{mission.title}</h1>
+            <div className="flex items-center gap-2 text-xs text-gray-400">
               <span className={`px-2 py-1 rounded-full text-xs ${difficultyColors[mission.difficultyLabel]}`}>
                 {mission.difficultyLabel}
               </span>
@@ -149,11 +166,11 @@ export default function MissionPage() {
           </div>
         </section>
 
-        <section className="px-4 pb-32">
+        <section className={`px-4 pb-24 ${spacing.section}`}>
           <div className="max-w-4xl mx-auto">
             <div className="glass rounded-3xl overflow-hidden">
               {/* Messages */}
-              <div className="p-6 space-y-4 max-h-96 overflow-y-auto">
+              <div className={`p-4 space-y-3 ${isCompact ? 'max-h-80' : 'max-h-96'} overflow-y-auto`}>
                 {messages.map((msg) => (
                   <motion.div
                     key={msg.id}
@@ -162,17 +179,17 @@ export default function MissionPage() {
                     className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     {msg.role === 'assistant' && (
-                      <div className="w-8 h-8 rounded-full bg-cyan-400/20 flex items-center justify-center flex-shrink-0">
-                        <MessageSquare className="w-4 h-4 text-cyan-400" />
+                      <div className={`${isCompact ? 'w-7 h-7' : 'w-8 h-8'} rounded-full bg-cyan-400/20 flex items-center justify-center flex-shrink-0`}>
+                        <MessageSquare className={`${isCompact ? 'w-3 h-3' : 'w-4 h-4'} text-cyan-400`} />
                       </div>
                     )}
-                    <div className={`max-w-[80%] p-4 rounded-2xl ${
+                    <div className={`max-w-[80%] p-3 rounded-2xl ${
                       msg.role === 'user' 
                         ? 'bg-cyan-400/20 border border-cyan-400/30' 
                         : 'bg-white/5 border border-white/10'
                     }`}>
-                      <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
-                      <div className="text-xs text-gray-500 mt-2">
+                      <div className={`${spacing.text.message} whitespace-pre-wrap`}>{msg.content}</div>
+                      <div className="text-xs text-gray-500 mt-1">
                         {msg.timestamp.toLocaleTimeString()}
                       </div>
                     </div>
@@ -189,13 +206,13 @@ export default function MissionPage() {
                       value={attemptText}
                       onChange={(e) => setAttemptText(e.target.value)}
                       placeholder="Write your prompt here..."
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/50 resize-none"
-                      rows={3}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/50 resize-none text-sm"
+                      rows={isCompact ? 2 : 3}
                     />
                     <button
                       onClick={handleSubmitAttempt}
                       disabled={!attemptText.trim()}
-                      className="w-full py-3 bg-gradient-to-r from-cyan-400 to-pink-500 text-white font-bold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full py-3 bg-gradient-to-r from-cyan-400 to-pink-500 text-white font-bold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                       Submit Attempt
                     </button>
@@ -208,13 +225,13 @@ export default function MissionPage() {
                       value={retryText}
                       onChange={(e) => setRetryText(e.target.value)}
                       placeholder="Refine your prompt based on the feedback..."
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/50 resize-none"
-                      rows={3}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400/50 resize-none text-sm"
+                      rows={isCompact ? 2 : 3}
                     />
                     <button
                       onClick={handleSubmitRetry}
                       disabled={!retryText.trim()}
-                      className="w-full py-3 bg-gradient-to-r from-cyan-400 to-pink-500 text-white font-bold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full py-3 bg-gradient-to-r from-cyan-400 to-pink-500 text-white font-bold rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     >
                       Submit Refined Attempt
                     </button>
@@ -222,26 +239,26 @@ export default function MissionPage() {
                 )}
 
                 {currentPhase === 'completed' && (
-                  <div className="text-center py-8">
+                  <div className="text-center py-6">
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-cyan-400 to-pink-500 mb-4"
+                      className={`${isCompact ? 'w-16 h-16' : 'w-20 h-20'} inline-flex items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-pink-500 mb-3`}
                     >
-                      <Trophy className="w-10 h-10 text-white" />
+                      <Trophy className={`${isCompact ? 'w-8 h-8' : 'w-10 h-10'} text-white`} />
                     </motion.div>
-                    <h3 className="text-2xl font-bold mb-2">Mission Complete!</h3>
-                    <p className="text-gray-400 mb-6">You earned: {mission.skillBadge.name}</p>
+                    <h3 className={`${isCompact ? 'text-xl' : 'text-2xl'} font-bold mb-2`}>Mission Complete!</h3>
+                    <p className="text-gray-400 mb-4 text-sm">You earned: {mission.skillBadge.name}</p>
                     <div className="flex gap-3 justify-center">
                       <Link 
                         href="/missions"
-                        className="px-6 py-3 bg-white/10 text-white rounded-xl hover:bg-white/20 transition-colors"
+                        className="px-4 py-2 bg-white/10 text-white rounded-xl hover:bg-white/20 transition-colors text-sm"
                       >
                         Back to Missions
                       </Link>
                       <Link 
                         href="/profile"
-                        className="px-6 py-3 bg-gradient-to-r from-cyan-400 to-pink-500 text-white rounded-xl hover:opacity-90 transition-opacity"
+                        className="px-4 py-2 bg-gradient-to-r from-cyan-400 to-pink-500 text-white rounded-xl hover:opacity-90 transition-opacity text-sm"
                       >
                         View Profile
                       </Link>
@@ -259,91 +276,91 @@ export default function MissionPage() {
   // Show mission overview before starting
   return (
     <div className="min-h-screen bg-black text-white">
-      <section className="pt-32 pb-8 px-4">
+      <section className={`${spacing.header} px-4`}>
         <div className="max-w-4xl mx-auto">
-          <Link href="/missions" className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors">
+          <Link href="/missions" className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-4 transition-colors text-sm">
             <ArrowLeft className="w-4 h-4" /> Back to Missions
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className={`text-xs uppercase tracking-wider px-3 py-1 rounded-full border ${difficultyColors[mission.difficultyLabel]}`}>
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className={`text-xs uppercase tracking-wider px-2 py-1 rounded-full border ${difficultyColors[mission.difficultyLabel]}`}>
               {mission.difficultyLabel}
             </span>
-            <span className="text-sm text-gray-500 flex items-center gap-1">
-              <Clock className="w-4 h-4" /> {mission.estimatedTime}
+            <span className="text-xs text-gray-500 flex items-center gap-1">
+              <Clock className="w-3 h-3" /> {mission.estimatedTime}
             </span>
-            <span className="text-sm text-gray-500 flex items-center gap-1">
-              <Award className="w-4 h-4" /> {mission.xpReward} XP
+            <span className="text-xs text-gray-500 flex items-center gap-1">
+              <Award className="w-3 h-3" /> {mission.xpReward} XP
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-black mb-4">{mission.title}</h1>
-          <p className="text-xl text-gray-400 mb-6">{mission.description}</p>
+          <h1 className={`${spacing.text.hero} font-black mb-3`}>{mission.title}</h1>
+          <p className={`${spacing.text.body} text-gray-400 mb-4`}>{mission.description}</p>
 
-          <div className="flex flex-wrap gap-4 text-sm">
+          <div className="flex flex-wrap gap-3 text-xs">
             <span className="flex items-center gap-2 text-cyan-400">
-              <Target className="w-4 h-4" /> Objective: {mission.objective}
+              <Target className="w-3 h-3" /> Objective: {mission.objective}
             </span>
           </div>
         </div>
       </section>
 
-      <section className="py-8 px-4 pb-32">
-        <div className="max-w-4xl mx-auto space-y-8">
-          <div className="glass rounded-3xl p-6">
-            <h2 className="text-xl font-bold mb-3 flex items-center gap-2">
+      <section className={`py-6 px-4 pb-24 ${spacing.section}`}>
+        <div className="max-w-4xl mx-auto space-y-4">
+          <div className={`glass rounded-3xl ${spacing.card}`}>
+            <h2 className={`${spacing.text.cardTitle} font-bold mb-2 flex items-center gap-2`}>
               <span className="text-red-400">⚡</span> The Problem
             </h2>
-            <p className="text-gray-300 text-lg">{mission.problem}</p>
+            <p className={`${spacing.text.cardDesc} text-gray-300`}>{mission.problem}</p>
           </div>
 
-          <div className="glass rounded-3xl p-6">
-            <h2 className="text-xl font-bold mb-3">The Setup</h2>
-            <p className="text-gray-400">{mission.setup}</p>
+          <div className={`glass rounded-3xl ${spacing.card}`}>
+            <h2 className={`${spacing.text.cardTitle} font-bold mb-2`}>The Setup</h2>
+            <p className={`${spacing.text.cardDesc} text-gray-400`}>{mission.setup}</p>
           </div>
 
-          <div className="glass rounded-3xl p-6">
-            <h2 className="text-xl font-bold mb-4">Your AI Partner</h2>
-            <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-cyan-400/20 flex items-center justify-center flex-shrink-0">
-                <MessageSquare className="w-7 h-7 text-cyan-400" />
+          <div className={`glass rounded-3xl ${spacing.card}`}>
+            <h2 className={`${spacing.text.cardTitle} font-bold mb-3`}>Your AI Partner</h2>
+            <div className="flex items-start gap-3">
+              <div className={`${isCompact ? 'w-12 h-12' : 'w-14 h-14'} rounded-2xl bg-cyan-400/20 flex items-center justify-center flex-shrink-0`}>
+                <MessageSquare className={`${isCompact ? 'w-6 h-6' : 'w-7 h-7'} text-cyan-400`} />
               </div>
               <div>
-                <h3 className="font-bold text-lg">{mission.aiPartner.name}</h3>
-                <p className="text-sm text-cyan-400 mb-2">{mission.aiPartner.personality}</p>
+                <h3 className="font-bold text-base">{mission.aiPartner.name}</h3>
+                <p className="text-sm text-cyan-400 mb-1">{mission.aiPartner.personality}</p>
                 <p className="text-gray-400 text-sm">{mission.aiPartner.description}</p>
               </div>
             </div>
           </div>
 
-          <div className="glass rounded-3xl p-6">
-            <h2 className="text-xl font-bold mb-3">Skill Badge</h2>
-            <div className="flex items-center gap-4 p-4 bg-white/5 rounded-2xl">
+          <div className={`glass rounded-3xl ${spacing.card}`}>
+            <h2 className={`${spacing.text.cardTitle} font-bold mb-2`}>Skill Badge</h2>
+            <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl">
               <div className="text-2xl">🏆</div>
               <div>
-                <h3 className="font-bold">{mission.skillBadge.name}</h3>
+                <h3 className="font-bold text-base">{mission.skillBadge.name}</h3>
                 <p className="text-gray-400 text-sm">{mission.skillBadge.description}</p>
               </div>
             </div>
           </div>
 
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold">Mission Phases</h2>
+          <div className="space-y-3">
+            <h2 className={`${spacing.text.cardTitle} font-bold`}>Mission Phases</h2>
             {phaseOrder.map((phaseKey, index) => {
               const phase = mission.phases[phaseKey];
               return (
-                <div key={phaseKey} className="glass rounded-3xl p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="w-8 h-8 rounded-full bg-cyan-400/20 flex items-center justify-center text-sm font-bold text-cyan-400">
+                <div key={phaseKey} className={`glass rounded-3xl ${spacing.card}`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`${isCompact ? 'w-7 h-7' : 'w-8 h-8'} rounded-full bg-cyan-400/20 flex items-center justify-center text-sm font-bold text-cyan-400`}>
                       {index + 1}
                     </span>
-                    <h3 className="font-bold text-lg">{phase.title}</h3>
+                    <h3 className="font-bold text-base">{phase.title}</h3>
                   </div>
-                  <p className="text-gray-400 mb-4">{phase.description}</p>
-                  <div className="space-y-2">
+                  <p className="text-gray-400 text-sm mb-3">{phase.description}</p>
+                  <div className="space-y-1">
                     {phase.tips.map((tip, i) => (
-                      <div key={i} className="flex items-start gap-2 text-sm text-gray-500">
-                        <ChevronRight className="w-4 h-4 mt-0.5 flex-shrink-0 text-cyan-400" />
+                      <div key={i} className="flex items-start gap-2 text-xs text-gray-500">
+                        <ChevronRight className="w-3 h-3 mt-0.5 flex-shrink-0 text-cyan-400" />
                         <span>{tip}</span>
                       </div>
                     ))}
@@ -353,10 +370,10 @@ export default function MissionPage() {
             })}
           </div>
 
-          <div className="pt-8">
+          <div className="pt-6">
             <button 
               onClick={handleStartMission}
-              className="w-full py-4 bg-gradient-to-r from-cyan-400 to-pink-500 text-white font-bold text-lg rounded-2xl hover:opacity-90 transition-opacity"
+              className="w-full py-3 bg-gradient-to-r from-cyan-400 to-pink-500 text-white font-bold rounded-2xl hover:opacity-90 transition-opacity text-sm"
             >
               Start Mission
             </button>

@@ -4,8 +4,9 @@ import "./globals.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { GraduationCap, Target, User, Flame } from "lucide-react";
+import { GraduationCap, Target, User, Flame, Minimize2, Maximize2 } from "lucide-react";
 import { UserProvider } from "./lib/hooks/useUser";
+import { useCompactMode } from "./lib/hooks/useCompactMode";
 
 const navItems = [
   { href: "/missions", label: "Missions", icon: GraduationCap },
@@ -19,6 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
+  const { isCompact, toggleCompactMode } = useCompactMode();
 
   return (
     <html lang="en" className="dark">
@@ -77,6 +79,22 @@ export default function RootLayout({
                     })}
                   </div>
 
+                  {/* Compact Mode Toggle (Desktop) */}
+                  <div className="hidden md:flex items-center">
+                    <button
+                      onClick={() => toggleCompactMode()}
+                      className="p-2 rounded-xl hover:bg-white/5 transition-colors text-gray-400 hover:text-white"
+                      title={isCompact ? "Switch to spacious view" : "Switch to compact view"}
+                      aria-label={isCompact ? "Switch to spacious view" : "Switch to compact view"}
+                    >
+                      {isCompact ? (
+                        <Maximize2 className="w-5 h-5" />
+                      ) : (
+                        <Minimize2 className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
+
                   {/* Mobile Menu Button */}
                   <button className="md:hidden p-2 rounded-xl hover:bg-white/5 transition-colors">
                     <div className="w-5 h-0.5 bg-white mb-1.5" />
@@ -89,7 +107,7 @@ export default function RootLayout({
           </header>
 
           {/* Main Content */}
-          <main className="pt-24">
+          <main className="pt-16">
             {children}
           </main>
         </UserProvider>
